@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Banking System — Web Interface</title>
+  <style>
+    /* ========== STYLE SECTION ========== */
+    :root{
+      --bg:#0f1724;
+      --card:#0b1220;
+      --accent:#4f46e5;
+      --muted:#94a3b8;
+      --glass: rgba(255,255,255,0.03);
+      --danger:#ef4444;
+      --radius:12px;
+    }
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;
+      height:100%;
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial;
+      background: linear-gradient(180deg,#061023 0%, #071730 100%);
+      color:#e6eef8;
+    }
+    .container{max-width:1100px;margin:28px auto;padding:20px;}
+    header{margin-bottom:18px}
+    header h1{margin:0;font-size:28px;letter-spacing:0.2px}
+    header p{color:var(--muted);margin:6px 0 0 0}
+    main{display:grid;gap:16px;grid-template-columns: 1fr 420px;align-items:start;}
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      padding:16px;
+      border-radius:var(--radius);
+      box-shadow: 0 6px 18px rgba(2,6,23,0.6);
+      border:1px solid rgba(255,255,255,0.03);
+    }
+    .column .card + .card{margin-top:12px}
+    .card h2{margin:0 0 10px 0;font-size:18px}
+    .card h3{margin:10px 0 6px 0;font-size:14px;color:var(--muted)}
+    .inline-form{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
+    .inline-form select,.inline-form input{
+      padding:8px 10px;
+      border-radius:8px;
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.04);
+      color:var(--muted);
+      min-width:120px;
+    }
+    label{display:block;margin-bottom:8px;color:var(--muted);font-size:14px}
+    label input, label select{
+      width:100%;padding:8px 10px;margin-top:6px;border-radius:8px;
+      background:transparent;border:1px solid rgba(255,255,255,0.04);color:inherit;
+    }
+    .btn{
+      background:linear-gradient(90deg,var(--accent), #60a5fa 120%);
+      border:none;color:white;padding:10px 14px;border-radius:10px;
+      cursor:pointer;font-weight:600;box-shadow: 0 6px 18px rgba(80,70,200,0.12);
+    }
+    .btn.small{padding:8px 10px;font-size:14px}
+    .btn.danger, .btn.small.danger{background:var(--danger);box-shadow:none}
+    .btn:active{transform:translateY(1px)}
+    .list{max-height:300px;overflow:auto;padding:6px;border-radius:8px;background:var(--glass);border:1px solid rgba(255,255,255,0.02)}
+    .account-item, .txn-item{
+      padding:10px;border-radius:8px;margin-bottom:8px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+      display:flex;justify-content:space-between;align-items:center;
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .account-meta{font-size:13px;color:var(--muted)}
+    .account-balance{font-weight:700;font-size:15px}
+    footer{margin-top:18px;color:var(--muted);text-align:center}
+    @media (max-width:960px){ main{grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Banking System</h1>
+      <p>Create accounts, deposit, withdraw, transfer, and apply interest (Savings).</p>
+    </header>
+
+    <main>
+      <section class="column">
+        <div class="card">
+          <h2>Create Account</h2>
+          <form id="create-account-form">
+            <label>Account Number<input id="acc-number" required /></label>
+            <label>Name<input id="acc-name" required /></label>
+            <label>Type
+              <select id="acc-type">
+                <option value="savings">Savings</option>
+                <option value="current">Current</option>
+              </select>
+            </label>
+            <label>Initial Balance<input id="acc-balance" type="number" min="0" value="0" /></label>
+            <label id="interest-group">Interest Rate (%) (Savings only)
+              <input id="acc-interest" type="number" min="0" step="0.01" value="5" />
+            </label>
+            <button type="submit" class="btn">Create Account</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2>Operations</h2>
+
+          <form id="deposit-form" class="inline-form">
+            <h3>Deposit</h3>
+            <select id="deposit-account"></select>
+            <input id="deposit-amount" type="number" min="0.01" step="0.01" placeholder="Amount" />
+            <button class="btn small" type="submit">Deposit</button>
+          </form>
+
+          <form id="withdraw-form" class="inline-form">
+            <h3>Withdraw</h3>
+            <select id="withdraw-account"></select>
+            <input id="withdraw-amount" type="number" min="0.01" step="0.01" placeholder="Amount" />
+            <button class="btn small" type="submit">Withdraw</button>
+          </form>
+
+          <form id="transfer-form" class="inline-form">
+            <h3>Transfer</h3>
+            <select id="from-account"></select>
+            <select id="to-account"></select>
+            <input id="transfer-amount" type="number" min="0.01" step="0.01" placeholder="Amount" />
+            <button class="btn small" type="submit">Transfer</button>
+          </form>
+
+          <form id="interest-form" class="inline-form">
+            <h3>Apply Interest (Savings)</h3>
+            <select id="interest-account"></select>
+            <button class="btn small" type="submit">Apply Interest</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="column">
+        <div class="card">
+          <h2>Accounts</h2>
+          <div id="accounts-list" class="list"></div>
+        </div>
+
+        <div class="card">
+          <h2>Transaction History</h2>
+          <div id="txn-history" class="list"></div>
+        </div>
+
+        <div class="card">
+          <h2>Quick Debug</h2>
+          <button id="seed-btn" class="btn small">Create Sample Accounts</button>
+          <button id="clear-btn" class="btn small danger">Clear All</button>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <small>Local-only demo • No backend required</small>
+    </footer>
+  </div>
+
+  <script>
+    /* ========== JAVASCRIPT SECTION ========== */
+    class Account {
+      constructor(accountNumber, name, balance = 0) {
+        this.accountNumber = accountNumber;
+        this.name = name;
+        this.balance = Number(balance);
+      }
+      deposit(amount) {
+        amount = Number(amount);
+        if (amount <= 0) throw new Error("Deposit amount must be positive");
+        this.balance += amount;
+        return this.balance;
+      }
+      withdraw(amount) {
+        amount = Number(amount);
+        if (amount <= 0) throw new Error("Withdrawal amount must be positive");
+        if (amount > this.balance) throw new Error("Insufficient balance");
+        this.balance -= amount;
+        return this.balance;
+      }
+      transfer(amount, target) {
+        amount = Number(amount);
+        if (amount <= 0) throw new Error("Transfer amount must be positive");
+        if (amount > this.balance) throw new Error("Insufficient balance for transfer");
+        this.balance -= amount;
+        target.balance += amount;
+        return true;
+      }
+    }
+
+    class SavingsAccount extends Account {
+      constructor(accountNumber, name, balance = 0, interestRate = 0.05) {
+        super(accountNumber, name, balance);
+        this.interestRate = Number(interestRate);
+      }
+      calculateInterest() {
+        const interest = this.balance * this.interestRate;
+        this.balance += interest;
+        return interest;
+      }
+    }
+
+    class CurrentAccount extends Account {
+      constructor(accountNumber, name, balance = 0) {
+        super(accountNumber, name, balance);
+      }
+    }
+
+    class Transaction {
+      constructor(fromAcc, toAcc, amount, type = "transfer") {
+        this.fromAcc = fromAcc ? fromAcc.accountNumber : null;
+        this.toAcc = toAcc ? toAcc.accountNumber : null;
+        this.amount = Number(amount);
+        this.type = type;
+        this.time = new Date().toLocaleString();
+      }
+    }
+
+    const store = { accounts: [], txns: [] };
+    const $ = sel => document.querySelector(sel);
+
+    function refreshAccountSelectors() {
+      ['#deposit-account','#withdraw-account','#from-account','#to-account','#interest-account'].forEach(id=>{
+        const el = $(id); el.innerHTML='';
+        const opt0=document.createElement('option');
+        opt0.value=''; opt0.textContent='-- select --'; el.appendChild(opt0);
+        store.accounts.forEach(a=>{
+          const opt=document.createElement('option');
+          opt.value=a.accountNumber;
+          opt.textContent=`${a.accountNumber} — ${a.name} (${a instanceof SavingsAccount?'Savings':'Current'})`;
+          el.appendChild(opt);
+        });
+      });
+    }
+
+    function renderAccounts() {
+      const wrap=$('#accounts-list'); wrap.innerHTML='';
+      if(store.accounts.length===0){wrap.innerHTML='<div class="account-item">No accounts yet</div>';return;}
+      store.accounts.forEach(a=>{
+        const div=document.createElement('div');
+        div.className='account-item';
+        div.innerHTML=`<div>
+          <div><strong>${a.name}</strong> <span class="account-meta">(${a.accountNumber})</span></div>
+          <div class="account-meta">${a instanceof SavingsAccount?'Savings':'Current'}
+          ${a instanceof SavingsAccount?` • Interest: ${(a.interestRate*100).toFixed(2)}%`:''}</div></div>
+          <div class="account-balance">₹ ${a.balance.toFixed(2)}</div>`;
+        wrap.appendChild(div);
+      });
+    }
+
+    function renderTxns() {
+      const wrap=$('#txn-history'); wrap.innerHTML='';
+      if(store.txns.length===0){wrap.innerHTML='<div class="txn-item">No transactions yet</div>';return;}
+      store.txns.slice().reverse().forEach(t=>{
+        const div=document.createElement('div');
+        div.className='txn-item';
+        div.innerHTML=`<div><div><strong>${t.type.toUpperCase()}</strong> • ${t.time}</div>
+        <div class="account-meta">from: ${t.fromAcc??'-'} to: ${t.toAcc??'-'} • ₹ ${t.amount.toFixed(2)}</div></div>`;
+        wrap.appendChild(div);
+      });
+    }
+
+    const find=num=>store.accounts.find(a=>String(a.accountNumber)===String(num));
+
+    $('#create-account-form').addEventListener('submit',e=>{
+      e.preventDefault();
+      const num=$('#acc-number').value.trim();
+      const name=$('#acc-name').value.trim();
+      const type=$('#acc-type').value;
+      const bal=Number($('#acc-balance').value||0);
+      const rate=Number($('#acc-interest').value||5)/100;
+      if(!num||!name)return alert('Enter account number and name');
+      if(find(num))return alert('Account number already exists');
+      const acc=type==='savings'?new SavingsAccount(num,name,bal,rate):new CurrentAccount(num,name,bal);
+      store.accounts.push(acc); store.txns.push(new Transaction(null,acc,bal,'create'));
+      renderAccounts(); renderTxns(); refreshAccountSelectors(); e.target.reset(); $('#acc-interest').value=5;
+    });
+
+    $('#acc-type').addEventListener('change',e=>{
+      document.getElementById('interest-group').style.display=e.target.value==='savings'?'block':'none';
+    });
+
+    $('#deposit-form').addEventListener('submit',e=>{
+      e.preventDefault();
+      const acc=find($('#deposit-account').value); const amt=Number($('#deposit-amount').value);
+      if(!acc)return alert('Select account');
+      try{acc.deposit(amt);store.txns.push(new Transaction(null,acc,amt,'deposit'));}
+      catch(err){return alert(err.message);}
+      renderAccounts();renderTxns();refreshAccountSelectors();$('#deposit-amount').value='';
+    });
+
+    $('#withdraw-form').addEventListener('submit',e=>{
+      e.preventDefault();
+      const acc=find($('#withdraw-account').value); const amt=Number($('#withdraw-amount').value);
+      if(!acc)return alert('Select account');
+      try{acc.withdraw(amt);store.txns.push(new Transaction(acc,null,amt,'withdraw'));}
+      catch(err){return alert(err.message);}
+      renderAccounts();renderTxns();refreshAccountSelectors();$('#withdraw-amount').value='';
+    });
+
+    $('#transfer-form').addEventListener('submit',e=>{
+      e.preventDefault();
+      const from=find($('#from-account').value); const to=find($('#to-account').value);
+      const amt=Number($('#transfer-amount').value);
+      if(!from||!to)return alert('Select both accounts');
+      if(from===to)return alert('Cannot transfer to same account');
+      try{from.transfer(amt,to);store.txns.push(new Transaction(from,to,amt,'transfer'));}
+      catch(err){return alert(err.message);}
+      renderAccounts();renderTxns();refreshAccountSelectors();$('#transfer-amount').value='';
+    });
+
+    $('#interest-form').addEventListener('submit',e=>{
+      e.preventDefault();
+      const acc=find($('#interest-account').value);
+      if(!(acc instanceof SavingsAccount))return alert('Select a savings account');
+      const interest=acc.calculateInterest();
+      store.txns.push(new Transaction(null,acc,interest,'interest'));
+      renderAccounts();renderTxns();
+    });
+
+    $('#seed-btn').addEventListener('click',()=>{
+      store.accounts=[
+        new SavingsAccount('101','Alice',1000,0.05),
+        new CurrentAccount('102','Bob',500),
+        new SavingsAccount('103','Charlie',2000,0.03)
+      ];
+      store.txns=[]; renderAccounts();renderTxns();refreshAccountSelectors();
+    });
+
+    $('#clear-btn').addEventListener('click',()=>{
+      if(confirm('Clear all accounts?')){
+        store.accounts=[];store.txns=[];
+        renderAccounts();renderTxns();refreshAccountSelectors();
+      }
+    });
+
+    renderAccounts();renderTxns();refreshAccountSelectors();
+  </script>
+</body>
+</html>
